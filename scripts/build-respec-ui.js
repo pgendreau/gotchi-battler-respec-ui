@@ -8,6 +8,6 @@ const calc='const calculator=(()=>{const module={exports:{}};'+source+';return m
 const model=fs.readFileSync(root+'/ui/respec-model.js','utf8').replace("require('../scripts/onchain-stats-v5')",'calculator');
 const wallet=fs.readFileSync(root+'/ui/wallet-flow.js','utf8');
 const bundle='const walletFlow=(()=>{const module={exports:{}};'+wallet+';return module.exports;})();\n'+calc+'\nconst model=(()=>{const module={exports:{}};'+model+';return module.exports;})();';
-const roster=fs.readFileSync(input,'utf8');
+const roster=input==="--public"?JSON.stringify({public:true,gotchis:[]}):fs.readFileSync(input,'utf8');
 const html=fs.readFileSync(root+'/ui/planner.html','utf8').replace('/*BUNDLE*/',()=>bundle).replace('/*ROSTER*/',()=>`const roster=${roster.replace(/</g,'\\u003c')};`);
 fs.mkdirSync(path.dirname(path.resolve(output)),{recursive:true});fs.writeFileSync(output,html);console.log('Built standalone planner');

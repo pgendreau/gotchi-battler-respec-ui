@@ -145,3 +145,20 @@ licensing and redistribution terms must be confirmed before a licensed release.
 comparisons, status badges and wallet transaction orchestration. Source changes
 are in `ui/`, calculator in `scripts/`, balance data in `data/v5/`.
 Generated HTML embeds the chosen roster: never commit a private build.
+
+The selector excludes borrowed gotchis and sorts by equipped BRS (including set bonuses), highest first. Live captures must include `borrowed` from `isAavegotchiLent` + `getGotchiLendingFromToken`, and `lendingOriginalOwner` for active loans: `ownerOf` alone includes temporary borrowers.
+
+## Public deployment (Vercel)
+
+Import this repo with preset Other, root '.', and no dashboard overrides.
+Remove any old build:demo override. vercel.json runs npm test && npm run build
+and serves dist. No environment variables, backend or private keys required.
+For local testing run npm run build and serve dist on localhost.
+
+Connect an injected EIP-1193 wallet on Base. The browser sends the public
+address to Goldsky for discovery and set-inclusive previews. The wallet RPC
+checks the roster at a fixed block. Active loans and stale entries are
+excluded; indexing lag may delay new entries. Refresh after transactions.
+Transaction review checks ownership, gear, points and costs again. Use a
+dedicated origin; pending execution data persists in browser local storage.
+Never deploy a private capture.

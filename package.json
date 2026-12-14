@@ -4,7 +4,8 @@
   "private": true,
   "description": "Aavegotchi respec planner with Battler stat previews and wallet execution",
   "scripts": {
-    "test": "node tests/onchain-stats-v5.test.js && node tests/respec-model.test.js && node tests/wallet-flow.test.js",
+    "test": "node tests/onchain-stats-v5.test.js && node tests/respec-model.test.js && node tests/wallet-flow.test.js && node tests/roster.test.js",
+    "build": "node scripts/build-respec-ui.js --public dist/index.html",
     "build:demo": "node scripts/build-respec-ui.js examples/demo-roster.json dist/index.html"
   },
   "engines": {
