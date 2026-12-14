@@ -1,0 +1,13 @@
+const fs=require('fs'),path=require('path');const root=path.resolve(__dirname,'..');
+const [input,output]=process.argv.slice(2);
+if(!input||!output)throw Error('Usage: node scripts/build-respec-ui.js roster.json output.html');
+const dataNames={maps:'traitMaps',curve:'playerGradeCurve',baseline:'traitValueCurve',values:'gradeValues'};
+let source=fs.readFileSync(root+'/scripts/onchain-stats-v5.js','utf8').replace(/^#!.*\n/,'').split('if(require.main===module)')[0];
+source=source.replace(/^const (maps|curve|baseline|values) = require\([^\n]+\);/gm,(_,name)=>`const ${name}=${fs.readFileSync(root+'/data/v5/'+dataNames[name]+'.json','utf8')};`);
+const calc='const calculator=(()=>{const module={exports:{}};'+source+';return module.exports;})();';
+const model=fs.readFileSync(root+'/ui/respec-model.js','utf8').replace("require('../scripts/onchain-stats-v5')",'calculator');
+const wallet=fs.readFileSync(root+'/ui/wallet-flow.js','utf8');
+const bundle='const walletFlow=(()=>{const module={exports:{}};'+wallet+';return module.exports;})();\n'+calc+'\nconst model=(()=>{const module={exports:{}};'+model+';return module.exports;})();';
+const roster=fs.readFileSync(input,'utf8');
+const html=fs.readFileSync(root+'/ui/planner.html','utf8').replace('/*BUNDLE*/',()=>bundle).replace('/*ROSTER*/',()=>`const roster=${roster.replace(/</g,'\\u003c')};`);
+fs.mkdirSync(path.dirname(path.resolve(output)),{recursive:true});fs.writeFileSync(output,html);console.log('Built standalone planner');

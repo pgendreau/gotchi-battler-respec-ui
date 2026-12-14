@@ -1,0 +1,9 @@
+node_modules/
+dist/
+private/
+artifacts/
+.env
+.env.*
+*.pem
+*.key
+*.log

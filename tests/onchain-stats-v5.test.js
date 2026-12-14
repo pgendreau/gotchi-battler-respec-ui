@@ -1,0 +1,16 @@
+const assert = require('node:assert/strict');
+const {gradeStrength, calculateStatsFromOnchainTraits: calc} = require('../scripts/onchain-stats-v5');
+const curve = require('../data/v5/playerGradeCurve.json');
+assert.deepEqual(calc(643,[2,107,111,93,4,77]).stats, {speed:14.8,health:820,criticalRate:41.7,defense:16.6,criticalDamage:56.9,resist:22.5,focus:33.7,attack:14.6});
+assert.deepEqual(calc(643,[2,107,111,93,4,77]).grades, {speed:'0',health:'C-',criticalRate:'B',defense:'0',criticalDamage:'A-',resist:'0',focus:'D+',attack:'0'});
+for (const a of curve.anchors) for (let i=0;i<curve.grades.length;i++) assert.ok(Math.abs(gradeStrength(curve.grades[i],a.level)-a.values[i])<1e-10);
+assert.equal(gradeStrength('C',48),49+6/7);
+assert.equal(gradeStrength('0',48),18.8);
+assert.equal(calc(300,[50,50,50,50,0,99]).grades.health,'0');
+assert.equal(calc(300,[49,49,49,49,0,99]).grades.speed,'0');
+assert.equal(calc(300,[50,50,50,50,0,99]).grades.speed,'E-');
+assert.equal(calc(300,[100,100,100,100,0,99]).grades.speed,'A+');
+assert.throws(()=>calc(600,[1,2,3,4,5,6],{levelCap:39}));
+assert.throws(()=>calc(600,[1,2,3,4]));
+assert.throws(()=>gradeStrength('invalid',40));
+console.log('PASS: official example, grade anchors, interpolation, baseline, favoured sides, bounds and validation');

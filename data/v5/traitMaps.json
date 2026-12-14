@@ -1,0 +1,58 @@
+{
+    "speed": {
+        "baseValue": 0,
+        "brsMultiplier": 0.02,
+        "multiplier": 0.11,
+        "traitKey": 0,
+        "isNegative": false
+    },
+    "health": {
+        "baseValue": 0,
+        "brsMultiplier": 0.7,
+        "multiplier": 8,
+        "traitKey": 0,
+        "isNegative": true
+    },
+    "criticalRate": {
+        "baseValue": 0,
+        "brsMultiplier": 0.02,
+        "multiplier": 0.5,
+        "traitKey": 1,
+        "isNegative": false
+    },
+    "defense": {
+        "baseValue": 0,
+        "brsMultiplier": 0.02,
+        "multiplier": 0.2,
+        "traitKey": 1,
+        "isNegative": true
+    },
+    "criticalDamage": {
+        "baseValue": 0,
+        "brsMultiplier": 0.04,
+        "multiplier": 0.5,
+        "traitKey": 2,
+        "isNegative": false
+    },
+    "resist": {
+        "baseValue": 0,
+        "brsMultiplier": 0.02,
+        "multiplier": 0.5,
+        "traitKey": 2,
+        "isNegative": true
+    },
+    "focus": {
+        "baseValue": 0,
+        "brsMultiplier": 0.02,
+        "multiplier": 0.5,
+        "traitKey": 3,
+        "isNegative": false
+    },
+    "attack": {
+        "baseValue": 0,
+        "brsMultiplier": 0.02,
+        "multiplier": 0.1,
+        "traitKey": 3,
+        "isNegative": true
+    }
+}

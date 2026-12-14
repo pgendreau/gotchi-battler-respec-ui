@@ -1,0 +1,54 @@
+{
+  "demo": true,
+  "owner": "0x1111111111111111111111111111111111111111",
+  "block": "0",
+  "fetchedAt": "Synthetic demo \u2014 not chain data",
+  "essenceBalance": 0,
+  "essenceApproved": false,
+  "gotchis": [
+    {
+      "id": "1",
+      "name": "Demo Gotchi (synthetic)",
+      "owner": "0x1111111111111111111111111111111111111111",
+      "level": 10,
+      "base": [
+        48,
+        51,
+        48,
+        51,
+        10,
+        90
+      ],
+      "current": [
+        48,
+        51,
+        48,
+        51,
+        10,
+        90
+      ],
+      "equipped": [
+        48,
+        51,
+        48,
+        51,
+        10,
+        90
+      ],
+      "brs": 400,
+      "used": 0,
+      "available": 4,
+      "respecCount": 0,
+      "locked": false,
+      "loadout": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ]
+}

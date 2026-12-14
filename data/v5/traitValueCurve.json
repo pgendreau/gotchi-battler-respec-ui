@@ -1,0 +1,12 @@
+{
+    "anchors": [
+        { "level": 1, "traitValue": 5 },
+        { "level": 20, "traitValue": 17 },
+        { "level": 30, "traitValue": 30 },
+        { "level": 40, "traitValue": 41 },
+        { "level": 50, "traitValue": 48 },
+        { "level": 60, "traitValue": 51 },
+        { "level": 70, "traitValue": 53 },
+        { "level": 100, "traitValue": 56 }
+    ]
+}
