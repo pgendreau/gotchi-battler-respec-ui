@@ -71,3 +71,26 @@ for(const strategy of ['multiclass','dominant']){
 }
 assert.equal(optimizationStatus(small).brsOptimal,false);
 console.log('PASS current-allocation optimal badges');
+const {allocationPath,gradeScore}=require('../ui/respec-model');
+const paid={...g,respecCount:2};
+for(const [target,delta] of [[[2,-3,0,0],[0,-1,0,0]],[[3,-2,0,-1],[1,0,0,-1]]]){
+ const plan=prepare(paid,target,{...r,essenceBalance:0});
+ assert.equal(plan.transactions.length,1);assert.equal(plan.essenceCost,0);
+ assert.equal(plan.transactions[0].data,'0xc889dfc4'+[1,...delta].map(x=>BigInt.asUintN(256,BigInt(x)).toString(16).padStart(64,'0')).join(''));
+}
+for(const target of [[1,-2,0,0],[2,-1,1,0],[-1,-2,0,0]])assert.equal(prepare(paid,target,r).essenceCost,50);
+for(const sample of [small,paid,{...paid,available:0}]){
+ const smart=optimizeBuild(sample,'smart');
+ const score=p=>p.brs*1000+gradeScore(p)*5+p.classes.length;
+ let best=-Infinity,direct=-Infinity;
+ function brute(a,left){
+  if(a.length<4){for(let x=-left;x<=left;x++)brute([...a,x],left-Math.abs(x));return;}
+  const n=score(preview(sample,a));best=Math.max(best,n);
+  if(!allocationPath(sample,a).reset)direct=Math.max(direct,n);
+ }
+ brute([],sample.used+sample.available);
+ assert.equal(score(smart.options[0]),best);
+ assert.equal(score(smart.direct),direct);
+ if(best===direct)assert.ok(!allocationPath(sample,smart.options[0].allocation).reset);
+}
+console.log('PASS signed top-ups, reset-only changes and exhaustive Smart ranking');

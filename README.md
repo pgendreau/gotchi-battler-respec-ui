@@ -64,8 +64,15 @@ Contract rules checked against the Aavegotchi Base
 [game facet](https://github.com/aavegotchi/aavegotchi-base/blob/master/contracts/Aavegotchi/facets/AavegotchiGameFacet.sol)
 and [deployment registry](https://github.com/aavegotchi/deployed-contract-addresses):
 first reset free of Essence; subsequent resets cost 50 Essence plus gas.
-The planner includes Forge operator approval/revocation when newly required,
-reset, then allocation; unchanged allocations generate no transactions.
+A top-up preserving invested points sends only the signed difference via
+spendSkillPoints, without approval or reset. Reducing, reversing or moving
+invested points requires a reset, then the full target allocation; Forge
+approval/revocation is added only when required. Unchanged plans do nothing.
+
+Smart Respec maximizes equipped BRS, then the sum of four equally weighted
+grade ranks (E- = 1 through A+ = 15), then class count. It favors no reset
+on ties and offers the best unspent-only alternative separately. This is
+an uncapped heuristic, not a role-specific win probability.
 Locked gotchis can be previewed but cannot produce a transaction plan.
 
 **Limitations:** fixed equipment/set bonuses, no crystal/combat modifiers,

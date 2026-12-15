@@ -53,8 +53,66 @@ function optimize(g,targets,{mode='brs',exact=true,boost=false}={}){
  if(!best)return null;
  return {...preview(g,best.allocation),objective:mode,exact,targets};
 }
+// A target is relative to the reset baseline; spendSkillPoints takes a signed delta.
+// Reducing or reversing an existing allocation is not a free top-up.
+const norm=a=>a.reduce((n,x)=>n+Math.abs(x),0);
+const invested=g=>g.current.slice(0,4).map((v,i)=>v-g.base[i]);
+function allocationPath(g,a){
+ const old=invested(g),delta=a.map((v,i)=>v-old[i]);
+ const same=norm(delta)===0;
+ const direct=norm(delta)<=g.available&&delta.every((d,i)=>d*old[i]>=0);
+ const reset=!same&&!direct;
+ return {same,reset,spend:reset?a:delta,fee:reset&&g.respecCount>0?50:0};
+}
+const ranks='0 E- E E+ D- D D+ C- C C+ B- B B+ A- A A+'.split(' ');
+function gradeScore(p){
+ return Object.values(p.battler.grades).reduce((n,v)=>n+ranks.indexOf(v),0);
+}
+// Each outward point adds exactly one BRS. Enumerate all partitions at that
+// upper bound, once from reset and once preserving the existing allocation.
+function smart(g,keep=false){
+ const old=invested(g),start=keep?old:[0,0,0,0];
+ const budget=g.available+(keep?0:g.used);
+ if(!Number.isSafeInteger(budget)||budget<0||budget>60)throw Error('Unsupported Smart point budget');
+ const axis=g.base.slice(0,4).map((b,i)=>b+g.equipped[i]-g.current[i]+start[i]);
+ const sign=axis.map(t=>t<50?-1:1);
+ const options=new Map();
+ let best=-1;
+ function visit(i,left,a){
+  if(i===4){
+   if(left)return;
+   const p=preview(g,a),route=allocationPath(g,a);
+   if(keep&&route.reset)return;
+   const score=gradeScore(p)*5+p.classes.length;
+   if(score<best)return;
+   if(score>best){best=score;options.clear();}
+   const key=p.classes.join(',');
+   const change=norm(a.map((v,j)=>v-old[j]));
+   const prior=options.get(key);
+   const penalty=(route.reset?1000:0)+change;
+   if(!prior||penalty<prior.penalty)options.set(key,{...p,penalty,score:gradeScore(p)});
+   return;
+  }
+  for(let x=i===3?left:0;x<=left;x++){
+   if(keep&&x&&old[i]*sign[i]<0)continue;
+   const value=start[i]+x*sign[i];
+   if(g.base[i]+value < -32768||g.base[i]+value>32767)continue;
+   visit(i+1,left-x,[...a,value]);
+  }
+ }
+ visit(0,budget,[]);
+ const result=[...options.values()].sort((a,b)=>a.penalty-b.penalty);
+ if(!result.length) return keep?[preview(g,old)]:[];
+ return result;
+}
+
 // Global BRS first: enumerate every possible exact class set (3^4 - 1).
 function optimizeBuild(g, strategy='multiclass'){
+ if(strategy==='smart'){
+  const options=smart(g);
+  if(!options.length)throw Error('No maximum-BRS allocation found');
+  return {strategy,options,maxBrs:options[0].brs,direct:smart(g,true)[0]};
+ }
  if(!['multiclass','dominant'].includes(strategy))throw Error('Unknown strategy');
  const sides=[['enlightened','ninja'],['tank','cleaver'],['healer','cursed'],['troll','mage']];
  const results=[];
@@ -88,9 +146,7 @@ function prepare(g,a,roster){
  const p=preview(g,a);
  if(g.locked)throw Error('Gotchi is locked; unlock through the dapp and refresh first');
  if(g.owner.toLowerCase()!==roster.owner.toLowerCase())throw Error('Owner changed');
- const unchanged=p.raw.every((v,i)=>v===g.current[i]);
- const reset=!unchanged&&g.used>0;
- const fee=reset&&g.respecCount>0?50:0;
+ const {same:unchanged,reset,spend,fee}=allocationPath(g,a);
  if(fee>roster.essenceBalance)throw Error('Insufficient Essence for reset');
  const tx=[];
  const push=(label,to,data)=>tx.push({order:tx.length+1,label,chainId:8453,from:roster.owner,to,value:'0x0',data});
@@ -98,8 +154,8 @@ function prepare(g,a,roster){
  const approvalData=flag=>'0xa22cb465'+DIAMOND.slice(2).padStart(64,'0')+word(flag);
  if(needsApproval)push('Approve Forge operator (all Forge tokens; revoke after reset)',FORGE,approvalData(1));
  if(reset)push('Reset earned skill-point allocation',DIAMOND,'0x4dbf60d2'+word(g.id));
- if(!unchanged&&p.spent)push('Allocate skill points',DIAMOND,'0xc889dfc4'+word(g.id)+a.map(word).join(''));
+ if(!unchanged&&norm(spend))push('Allocate '+norm(spend)+' skill points ('+spend.join(', ')+')',DIAMOND,'0xc889dfc4'+word(g.id)+spend.map(word).join(''));
  if(needsApproval)push('Revoke newly granted Forge operator approval',FORGE,approvalData(0));
- return {format:'gotchi-respec-plan-v1',status:'unsigned-not-execution-simulated',gotchiId:g.id,capturedBlock:roster.block,capturedAt:roster.fetchedAt,essenceCost:fee,gas:'Not estimated; ETH required',transactions:tx,allocation:a,predictedClasses:p.classes,currentClasses:p.currentClasses,predictedStats:p.battler.stats,notes:['Execute in order, waiting for each successful receipt. Stop on failure.','Refresh owner, points, lock, fees, approval and equipment before signing.','Non-atomic reset/spend: if allocation fails after reset, points remain unallocated.','Preview assumes unchanged wearables/set bonuses. Battler uses its next snapshot, not immediate live updates.']};
+ return {format:'gotchi-respec-plan-v1',status:'unsigned-not-execution-simulated',gotchiId:g.id,capturedBlock:roster.block,capturedAt:roster.fetchedAt,essenceCost:fee,gas:'Not estimated; ETH required',transactions:tx,allocation:a,spend,reset,predictedClasses:p.classes,currentClasses:p.currentClasses,predictedStats:p.battler.stats,notes:['Execute in order, waiting for each successful receipt. Stop on failure.','Refresh owner, points, lock, fees, approval and equipment before signing.','Non-atomic reset/spend: if allocation fails after reset, points remain unallocated.','Preview assumes unchanged wearables/set bonuses. Battler uses its next snapshot, not immediate live updates.']};
 }
-module.exports={preview,prepare,classes,optimize,optimizeBuild,optimizationStatus};
+module.exports={allocationPath,gradeScore,preview,prepare,classes,optimize,optimizeBuild,optimizationStatus};

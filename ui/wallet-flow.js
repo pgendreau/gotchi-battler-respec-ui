@@ -39,7 +39,7 @@ function expected(run){
  const g=JSON.parse(JSON.stringify(run.gotchi));
  for(const t of run.plan.transactions.slice(0,run.index)){
   if(t.data.startsWith('0x4dbf60d2')){g.current=[...g.base];g.available=g.used+g.available;g.used=0;g.respecCount++;}
-  if(t.data.startsWith('0xc889dfc4')){g.current=g.base.map((v,i)=>i<4?v+run.plan.allocation[i]:v);const cost=run.plan.allocation.reduce((s,v)=>s+Math.abs(v),0);g.available-=cost;g.used+=cost;}
+  if(t.data.startsWith('0xc889dfc4')){g.current=g.base.map((v,i)=>i<4?v+run.plan.allocation[i]:v);const cost=(run.plan.spend||run.plan.allocation).reduce((s,v)=>s+Math.abs(v),0);g.available-=cost;g.used+=cost;}
  }
  return g;
 }
@@ -56,6 +56,7 @@ async function next(provider,run,save){
   run.receipts.push({hash:run.pending,blockNumber:receipt.blockNumber});run.pending=null;run.index++;save(run);
   return {confirmed:true,complete:run.index===run.plan.transactions.length};
  }
+ if(run.index===0&&!run.plan.spend)throw Error('Legacy plan: review the allocation again before signing');
  if(run.failed)throw Error('Plan stopped after a revert');
  if(run.index>=run.plan.transactions.length)return {complete:true};
  const t=run.plan.transactions[run.index],s=await state(provider,run.gotchi,t.from);

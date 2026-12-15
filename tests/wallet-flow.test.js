@@ -29,5 +29,11 @@ const provider={request:async({method,params})=>{
  run={gotchi:g,plan,index:0,receipts:[],pending:'submitting'};await assert.rejects(()=>flow.next(provider,run,save),/unknown/);
  run.pending=hash;receipt={status:'0x0'};await assert.rejects(()=>flow.next(provider,run,save),/reverted/);assert.equal(run.failed,true);
  run={gotchi:g,plan,index:0,receipts:[],pending:null};reject=true;await assert.rejects(()=>flow.next(provider,run,save),/Rejected/);assert.equal(run.pending,null);
+ reject=false;receipt={status:'0x1',blockNumber:'0x3'};
+ const topUp=model.prepare({...g,respecCount:2},[2,-3,0,0],{owner,essenceBalance:0,essenceApproved:false});
+ run={gotchi:{...g,respecCount:2},plan:topUp,index:0,receipts:[],pending:null};sends=0;
+ await flow.next(provider,run,save);await flow.next(provider,run,save);
+ assert.equal(sends,1);assert.equal(run.index,1);
+ const after=flow.expected(run);assert.equal(after.used,5);assert.equal(after.available,1);assert.equal(after.current[1],7);
  console.log('PASS wallet orchestration: chain/owner guards, sequential receipts, pending no-resend, rejection, ambiguity, revert');
 })().catch(e=>{console.error(e);process.exit(1)});
