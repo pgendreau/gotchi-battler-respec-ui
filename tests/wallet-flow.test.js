@@ -2,6 +2,7 @@ const assert=require('node:assert/strict');const flow=require('../ui/wallet-flow
 const owner='0x1111111111111111111111111111111111111111',hash='0x'+'ab'.repeat(32);
 const g={id:'1',owner,base:[80,10,80,10,10,90],current:[82,8,80,10,10,90],equipped:[85,8,80,10,10,90],used:4,available:2,brs:530,respecCount:0,locked:false,loadout:[3,0,0,0,0,0,0]};
 const plan=model.prepare(g,[0,-6,0,0],{owner,block:1,essenceBalance:50,essenceApproved:true});
+let liveUsed=0,liveGear=7;
 let run,sends,receipt,chain,account,reject;
 const encode=values=>'0x'+values.map(x=>BigInt.asUintN(256,BigInt(x)).toString(16).padStart(64,'0')).join('');
 const provider={request:async({method,params})=>{
@@ -14,6 +15,10 @@ const provider={request:async({method,params})=>{
  if(method==='eth_sendTransaction'){sends++;if(reject)throw Object.assign(Error('Rejected'),{code:4001});return hash;}
  if(method==='eth_call'){
  const state=flow.expected(run),sel=params[0].data.slice(0,10);
+ if(sel==='0xd731d44e')return encode([0]);
+ if(sel==='0x37c1d569'){
+  const info=Array(43).fill(0);info[0]=32;info[1]=1;info[5]=3;info[18]=liveGear;info[42]=liveUsed;return encode(info);
+ }
  const values={'0x6352211e':[BigInt(owner)],'0xe0fa4945':[0],'0xfa5f5295':state.current,'0xaed69215':state.base,'0xa4c366fe':[state.available],'0xa6555cdf':[state.respecCount],'0x00fdd58e':[50],'0xe985e9c5':[1],'0xfffebb41':(()=>{const t=state.current.map((v,i)=>v+g.loadout[i]);return [...t,t.reduce((sum,v)=>sum+(v<50?50-v:v-49),0)];})()};return values[sel]?encode(values[sel]):'0x';
  }throw Error(method);
 }};
@@ -22,6 +27,11 @@ const provider={request:async({method,params})=>{
  await flow.next(provider,run,save);assert.equal(sends,1);assert.equal(run.pending,hash);
  await flow.next(provider,run,save);assert.equal(sends,1); // pending does not resend
  receipt={status:'0x1',blockNumber:'0x2'};await flow.next(provider,run,save);assert.equal(run.index,1);assert.deepEqual(flow.expected(run).current,g.base);
+ run=JSON.parse(JSON.stringify(run));
+ run.gotchi.gear=[7,...Array(15).fill(0)];
+ liveUsed=4;await assert.rejects(()=>flow.next(provider,run,save),/Equipment or points changed/);
+ liveUsed=0;liveGear=8;await assert.rejects(()=>flow.next(provider,run,save),/Equipment or points changed/);
+ liveGear=7;assert.equal(sends,1);
  await flow.next(provider,run,save);assert.equal(sends,2);await flow.next(provider,run,save);assert.equal(run.index,2);
  assert.deepEqual(flow.expected(run).current,[80,4,80,10,10,90]);
  chain='0x1';await assert.rejects(()=>flow.identity(provider,owner),/Base/);chain='0x2105';account='0x222';await assert.rejects(()=>flow.identity(provider,owner),/owner/);account=owner;

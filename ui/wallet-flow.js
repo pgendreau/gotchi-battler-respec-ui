@@ -59,8 +59,9 @@ async function next(provider,run,save){
  if(run.index===0&&!run.plan.spend)throw Error('Legacy plan: review the allocation again before signing');
  if(run.failed)throw Error('Plan stopped after a revert');
  if(run.index>=run.plan.transactions.length)return {complete:true};
- const t=run.plan.transactions[run.index],s=await state(provider,run.gotchi,t.from);
- validate(expected(run),s);
+ const t=run.plan.transactions[run.index],snapshot=expected(run);
+ const s=await state(provider,snapshot,t.from);
+ validate(snapshot,s);
  if(t.data.startsWith('0x4dbf60d2')&&s.respecCount>0&&(!s.essenceApproved||s.essenceBalance<50))throw Error('Reset needs approval and 50 Essence');
  await provider.request({method:'eth_call',params:[{from:t.from,to:t.to,data:t.data,value:'0x0'},'latest']});
  const gas=await provider.request({method:'eth_estimateGas',params:[{from:t.from,to:t.to,data:t.data,value:'0x0'}]});
