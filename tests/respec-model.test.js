@@ -70,6 +70,10 @@ for(const strategy of ['multiclass','dominant']){
  assert.equal(status[strategy==='multiclass'?'multiclassOptimal':'dominantOptimal'],true);
 }
 assert.equal(optimizationStatus(small).brsOptimal,false);
+const gradeBuild=optimizeBuild(small,'smart').options[0];
+const gradeInstalled={...small,current:gradeBuild.raw,equipped:gradeBuild.traits,brs:gradeBuild.brs,used:gradeBuild.spent,available:gradeBuild.remaining};
+assert.equal(optimizationStatus(gradeInstalled).gradeOptimal,true);
+assert.ok(optimizationStatus(small).maxGradeScore>=optimizationStatus(small).currentGradeScore);
 console.log('PASS current-allocation optimal badges');
 const {allocationPath,gradeScore}=require('../ui/respec-model');
 const paid={...g,respecCount:2};

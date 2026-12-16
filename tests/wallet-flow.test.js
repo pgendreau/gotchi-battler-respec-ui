@@ -1,5 +1,12 @@
 const assert=require('node:assert/strict');const flow=require('../ui/wallet-flow');const model=require('../ui/respec-model');
 const owner='0x1111111111111111111111111111111111111111',hash='0x'+'ab'.repeat(32);
+const otherOwner='0x2222222222222222222222222222222222222222';
+const saved={owner,gotchi:{id:'1',owner},plan:{transactions:[{from:owner}]}};
+assert.equal(flow.executionMatches(saved,owner,'1'),true);
+assert.equal(flow.executionMatches(saved,owner,'2'),false);
+assert.equal(flow.executionMatches(saved,otherOwner,'1'),false);
+assert.equal(flow.executionMatches(saved,owner,'1',otherOwner),false);
+assert.equal(flow.executionMatches(saved,owner,'1',owner),true);
 const g={id:'1',owner,base:[80,10,80,10,10,90],current:[82,8,80,10,10,90],equipped:[85,8,80,10,10,90],used:4,available:2,brs:530,respecCount:0,locked:false,loadout:[3,0,0,0,0,0,0]};
 const plan=model.prepare(g,[0,-6,0,0],{owner,block:1,essenceBalance:50,essenceApproved:true});
 let liveUsed=0,liveGear=7;

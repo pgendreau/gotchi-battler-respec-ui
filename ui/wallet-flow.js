@@ -3,6 +3,11 @@ const DIAMOND='0xa99c4b08201f2913db8d28e71d020c4298f29dbf',FORGE='0x50af2d63b839
 const word=n=>BigInt.asUintN(256,BigInt(n)).toString(16).padStart(64,'0');
 const addressWord=a=>a.slice(2).toLowerCase().padStart(64,'0');
 const words=s=>{if(!/^0x(?:[0-9a-f]{64})+$/i.test(s))throw Error('Invalid contract response');return s.slice(2).match(/.{64}/g).map(x=>BigInt('0x'+x));};
+function executionMatches(run,owner,gotchiId,connectedAccount=null){
+ if(!run||String(run.gotchi?.id)!==String(gotchiId))return false;
+ const planOwner=run.owner||run.plan?.transactions?.[0]?.from||run.gotchi?.owner||'';
+ return !!owner&&planOwner.toLowerCase()===owner.toLowerCase()&&(!connectedAccount||planOwner.toLowerCase()===connectedAccount.toLowerCase());
+}
 async function identity(provider,owner){
  const [chain,accounts]=await Promise.all([provider.request({method:'eth_chainId'}),provider.request({method:'eth_accounts'})]);
  if(BigInt(chain)!==8453n)throw Error('Switch wallet to Base (8453)');
@@ -113,4 +118,4 @@ async function load(provider,owner,progress=()=>{}){
  result.gotchis.sort((a,b)=>b.brs-a.brs||a.name.localeCompare(b.name));
  return result;
 }
-module.exports={identity,state,validate,expected,next,load};
+module.exports={identity,state,validate,expected,next,load,executionMatches};

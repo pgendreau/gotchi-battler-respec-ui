@@ -136,10 +136,12 @@ function optimizationStatus(g){
  const multi=optimizeBuild(g,'multiclass'),dominant=optimizeBuild(g,'dominant');
  const currentClasses=classes(g.equipped),peak=Math.max(...g.equipped.slice(0,4).map(strength));
  const maxBrs=multi.maxBrs,brsOptimal=g.brs===maxBrs;
+ const currentGrades=gradeScore(preview(g,invested(g))),maxGradeScore=smart(g)[0]?.score??currentGrades;
  return {maxBrs,brsGain:maxBrs-g.brs,brsOptimal,currentClasses,
  multiclassOptimal:brsOptimal&&currentClasses.length===multi.options[0].classes.length,
  maxClasses:multi.options[0].classes.length,
- dominantOptimal:brsOptimal&&peak===Math.max(...dominant.options[0].traits.slice(0,4).map(strength))};
+ dominantOptimal:brsOptimal&&peak===Math.max(...dominant.options[0].traits.slice(0,4).map(strength)),
+ currentGradeScore:currentGrades,maxGradeScore,gradeOptimal:brsOptimal&&currentGrades===maxGradeScore};
 }
 const word=n=>BigInt.asUintN(256,BigInt(n)).toString(16).padStart(64,'0');
 function prepare(g,a,roster){
